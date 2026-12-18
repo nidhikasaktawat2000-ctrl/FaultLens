@@ -1,0 +1,46 @@
+FAULTLENS DASHBOARD INTEGRATION
+================================
+
+1) Extract the templates/ and static/ folders into your existing FaultLens project root.
+   Your structure should include:
+       FaultLens/
+         main.py
+         database.py
+         models.py
+         templates/dashboard.html
+         static/style.css
+         static/script.js
+
+2) In main.py, add these imports:
+       from fastapi.staticfiles import StaticFiles
+       from fastapi.responses import FileResponse
+
+3) After app = FastAPI(...), add:
+       app.mount("/static", StaticFiles(directory="static"), name="static")
+
+4) Replace your current @app.get("/") home() endpoint with:
+       @app.get("/")
+       def home():
+           return FileResponse("templates/dashboard.html")
+
+5) Keep your existing endpoints unchanged:
+       GET  /stats
+       GET  /targets
+       POST /targets
+       GET  /incidents
+       GET  /history
+       POST /monitor
+
+6) Start the app from the FaultLens project root:
+       python -m uvicorn main:app
+
+7) Open:
+       http://127.0.0.1:8000/
+
+NOTES
+- Dashboard uses real data from the existing FastAPI endpoints. It does not generate fake KPI values.
+- Chart.js and Lucide icons are loaded from public CDNs, so charts/icons need an internet connection.
+- The dashboard includes a register API form and a manual "Check now" action.
+- The dashboard refreshes data every 30 seconds.
+- The current backend does not expose API enable/disable or delete endpoints, so those controls are intentionally not shown.
+- This is a local development dashboard. Add authentication, CSRF protections as applicable, strict SSRF protection, and production asset hosting before deployment.

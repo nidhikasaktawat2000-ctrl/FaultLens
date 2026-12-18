@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>FaultLens | API Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark"><i data-lucide="activity"></i></span>
+        <span><b>FaultLens</b><small>API RELIABILITY</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <a class="nav-link active" href="#overview" data-view="overview"><i data-lucide="layout-dashboard"></i> Overview</a>
+        <a class="nav-link" href="#apis" data-view="apis"><i data-lucide="server"></i> API Monitoring <span class="nav-count" id="navApiCount">0</span></a>
+        <a class="nav-link" href="#incidents" data-view="incidents"><i data-lucide="alert-triangle"></i> Incidents <span class="nav-count danger-count" id="navIncidentCount">0</span></a>
+        <a class="nav-link" href="#history" data-view="history"><i data-lucide="history"></i> Monitoring History</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-icon"><i data-lucide="shield-check"></i></span>
+          <b>Stay ahead of downtime</b>
+          <p>Keep your APIs healthy with continuous monitoring.</p>
+        </div>
+        <div class="profile">
+          <div class="avatar">FL</div>
+          <div><b>FaultLens Admin</b><small>Local workspace</small></div>
+          <i data-lucide="more-horizontal"></i>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbCurrent">Overview</b></div>
+        <div class="top-actions">
+          <span class="live-indicator"><i></i> Live monitoring</span>
+          <button class="icon-button" id="refreshButton" title="Refresh data"><i data-lucide="refresh-cw"></i></button>
+          <div class="top-avatar">FL</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">MONITORING CENTER</div>
+            <h1 id="pageTitle">Overview</h1>
+            <p id="pageSubtitle">A clear view of your API health and reliability.</p>
+          </div>
+          <button class="button button-primary" id="addApiTop"><i data-lucide="plus"></i> Add API</button>
+        </section>
+
+        <div class="notice" id="notice" role="status"></div>
+
+        <section class="view-panel active" id="view-overview">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total APIs</span><span class="stat-icon blue"><i data-lucide="server"></i></span></div>
+              <div class="stat-value" id="totalApis">—</div><div class="stat-foot">Registered monitoring targets</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Operational</span><span class="stat-icon green"><i data-lucide="check-circle-2"></i></span></div>
+              <div class="stat-value" id="upApis">—</div><div class="stat-foot">Latest known status: UP</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Open incidents</span><span class="stat-icon orange"><i data-lucide="alert-circle"></i></span></div>
+              <div class="stat-value" id="openIncidents">—</div><div class="stat-foot">Incidents requiring attention</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Availability</span><span class="stat-icon violet"><i data-lucide="gauge"></i></span></div>
+              <div class="stat-value" id="availability">—</div><div class="stat-foot">Based on all recorded checks</div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h2>Response time</h2><p>Recent monitoring checks · milliseconds</p></div>
+                <span class="subtle-pill">Recent activity</span>
+              </div>
+              <div class="chart-wrap"><canvas id="responseChart"></canvas><div class="empty-chart" id="chartEmpty">Monitoring data will appear here.</div></div>
+            </article>
+            <article class="panel status-panel">
+              <div class="panel-heading"><div><h2>API health</h2><p>Latest known status per API</p></div></div>
+              <div class="health-summary">
+                <div class="health-number" id="healthPercent">—</div>
+                <div><b>Operational APIs</b><small id="healthCaption">Waiting for monitoring data</small></div>
+              </div>
+              <div class="health-track"><span id="healthBar"></span></div>
+              <div class="health-legend"><span><i class="dot green-dot"></i> UP</span><span><i class="dot red-dot"></i> DOWN</span></div>
+              <div class="mini-status-list" id="miniStatusList"><div class="empty-state">No registered APIs yet.</div></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2>Monitored APIs</h2><p>Your registered endpoints and their latest status</p></div>
+              <button class="button button-secondary button-small" data-go="apis">View all APIs <i data-lucide="arrow-right"></i></button>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>API ENDPOINT</th><th>STATUS</th><th>RESPONSE TIME</th><th>CHECK INTERVAL</th></tr></thead><tbody id="overviewTargets"><tr><td colspan="4" class="empty-state">Loading API targets…</td></tr></tbody></table></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Recent incidents</h2><p>Latest detected API failures</p></div><button class="text-button" data-go="incidents">View incidents <i data-lucide="arrow-right"></i></button></div>
+            <div class="table-wrap"><table><thead><tr><th>ENDPOINT</th><th>STATUS</th><th>DETAIL</th><th>CREATED</th></tr></thead><tbody id="overviewIncidents"><tr><td colspan="4" class="empty-state">Loading incidents…</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-apis">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Registered APIs</h2><p>Manage the endpoints FaultLens monitors automatically.</p></div><button class="button button-primary" id="addApiButton"><i data-lucide="plus"></i> Register API</button></div>
+            <div class="table-wrap"><table><thead><tr><th>API ENDPOINT</th><th>MONITORING</th><th>INTERVAL</th><th>LATEST STATUS</th><th>RESPONSE TIME</th><th>ACTION</th></tr></thead><tbody id="targetsTable"><tr><td colspan="6" class="empty-state">Loading API targets…</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-incidents">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Incident center</h2><p>Review open and resolved API incidents.</p></div><div class="filter-group"><button class="filter-button active" data-filter="ALL">All</button><button class="filter-button" data-filter="OPEN">Open</button><button class="filter-button" data-filter="RESOLVED">Resolved</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>INCIDENT</th><th>ENDPOINT</th><th>STATUS</th><th>ERROR</th><th>CREATED</th><th>RESOLVED</th></tr></thead><tbody id="incidentsTable"><tr><td colspan="6" class="empty-state">Loading incidents…</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-history">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Monitoring history</h2><p>Latest 100 recorded health checks.</p></div><span class="subtle-pill" id="historyCount">0 records</span></div>
+            <div class="table-wrap"><table><thead><tr><th>CHECK ID</th><th>API ENDPOINT</th><th>STATUS</th><th>HTTP CODE</th><th>RESPONSE TIME</th><th>CHECKED AT</th></tr></thead><tbody id="historyTable"><tr><td colspan="6" class="empty-state">Loading monitoring history…</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <footer class="footer"><span>© <span id="year"></span> FaultLens</span><span>API Reliability &amp; Incident Management</span><span class="footer-live"><i></i> Connected to local API</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="apiModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-heading"><div><span class="modal-icon"><i data-lucide="globe"></i></span><div><h2>Register an API</h2><p>Add an endpoint to continuous monitoring.</p></div></div><button class="icon-button" id="modalClose" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <form id="apiForm">
+        <label for="apiUrl">API endpoint URL</label>
+        <input id="apiUrl" type="url" placeholder="https://api.example.com/health" required>
+        <small class="field-hint">Enter a public HTTP or HTTPS endpoint you own or are authorized to monitor.</small>
+        <label for="apiInterval">Check interval</label>
+        <select id="apiInterval"><option value="60">Every 60 seconds</option><option value="120">Every 2 minutes</option><option value="300">Every 5 minutes</option><option value="600">Every 10 minutes</option></select>
+        <div class="modal-actions"><button type="button" class="button button-secondary" id="cancelModal">Cancel</button><button type="submit" class="button button-primary" id="submitApi">Register API</button></div>
+        <div class="form-message" id="formMessage"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/static/script.js"></script>
+</body>
+</html>
